@@ -208,7 +208,7 @@ class MainActivity : ComponentActivity() {
                 when (currentScreen) {
                     "browser" -> {
                         val browser = onlineWebView
-                        if (browser?.canGoBack == true) browser.goBack()
+                        if (browser?.canGoBack() == true) browser.goBack()
                         else { onlineWebView = null; browser?.stopLoading(); browser?.destroy(); renderLibrary() }
                     }
                     "script" -> { showScript = false; renderHome() }
