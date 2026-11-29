@@ -394,13 +394,20 @@ class MainActivity : ComponentActivity() {
         brandText.addView(label("声屿", 27, themeColor(0xFF51435F.toInt()), true))
         brandText.addView(label("SHENGYU  ·  ASMR LIBRARY", 9, themeColor(0xFFA095AA.toInt()), true))
         brand.addView(brandText, LinearLayout.LayoutParams(0, -2, 1f))
-        fun addHeaderIcon(glyph: String, description: String, action: () -> Unit, longAction: (() -> Unit)? = null) {
+        fun addHeaderIcon(
+            glyph: String,
+            description: String,
+            action: () -> Unit,
+            longAction: (() -> Unit)? = null,
+            iconSize: Float = 23f,
+            iconColor: Int = themeColor(0xFF756681.toInt())
+        ) {
             val icon = TextView(this).apply {
                 text = glyph
-                textSize = 23f
+                textSize = iconSize
                 gravity = Gravity.CENTER
                 contentDescription = description
-                setTextColor(themeColor(0xFF756681.toInt()))
+                setTextColor(iconColor)
                 background = android.graphics.drawable.GradientDrawable().apply {
                     setColor(themeColor(0x00FFFFFF.toInt()))
                     cornerRadius = dp(14).toFloat()
@@ -410,8 +417,8 @@ class MainActivity : ComponentActivity() {
             }
             brand.addView(icon, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(2) })
         }
-        addHeaderIcon("🌐", "在线浏览", { showOnlineBrowser() })
-        addHeaderIcon("◷", "定时停止", { showSleepTimer() }) { showSleepTimerPicker() }
+        addHeaderIcon("🌐", "在线浏览", { showOnlineBrowser() }, iconSize = 18f, iconColor = 0xFF202020.toInt())
+        addHeaderIcon("◷", "定时停止", { showSleepTimer() }, { showSleepTimerPicker() }, iconSize = 26f)
         addHeaderIcon("☰", "设置", { showSettings() })
         content.addView(brand)
         val heading = LinearLayout(this).apply {
