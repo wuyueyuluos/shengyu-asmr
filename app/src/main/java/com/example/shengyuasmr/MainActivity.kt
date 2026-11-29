@@ -470,17 +470,17 @@ class MainActivity : ComponentActivity() {
             override fun onDraw(canvas: android.graphics.Canvas) {
                 super.onDraw(canvas)
                 val cx = width / 2f
-                val cy = height / 2f + dp(0.5f)
+                val cy = height / 2f + resources.displayMetrics.density * 0.5f
                 val radius = dp(9).toFloat()
                 canvas.drawCircle(cx, cy, radius, timerPaint)
                 // Stopwatch button and short stem
                 canvas.drawLine(cx, cy - radius - dp(2).toFloat(), cx, cy - radius, timerPaint)
-                canvas.drawLine(cx - dp(2.5f).toInt(), cy - radius - dp(2).toFloat(),
-                    cx + dp(2.5f).toInt(), cy - radius - dp(2).toFloat(), timerPaint)
+                canvas.drawLine(cx - resources.displayMetrics.density * 2.5f, cy - radius - dp(2).toFloat(),
+                    cx + resources.displayMetrics.density * 2.5f, cy - radius - dp(2).toFloat(), timerPaint)
                 // Clock hands
                 canvas.drawLine(cx, cy, cx, cy - dp(5).toFloat(), timerPaint)
-                canvas.drawLine(cx, cy, cx + dp(4.5f), cy + dp(3.5f), timerPaint)
-                canvas.drawCircle(cx, cy, dp(0.9f).toFloat(), timerPaint)
+                canvas.drawLine(cx, cy, cx + resources.displayMetrics.density * 4.5f, cy + resources.displayMetrics.density * 3.5f, timerPaint)
+                canvas.drawCircle(cx, cy, resources.displayMetrics.density * 0.9f, timerPaint)
             }
         }.apply {
             contentDescription = "定时停止"
