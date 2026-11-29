@@ -417,7 +417,7 @@ class MainActivity : ComponentActivity() {
             }
             brand.addView(icon, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(2) })
         }
-        addHeaderIcon("🌐︎", "在线浏览", { showOnlineBrowser() }, iconSize = 18f, iconColor = 0xFF202020.toInt())
+        addHeaderIcon("♁", "在线浏览", { showOnlineBrowser() }, iconSize = 23f)
         addHeaderIcon("◷", "定时停止", { showSleepTimer() }, { showSleepTimerPicker() }, iconSize = 26f)
         addHeaderIcon("☰", "设置", { showSettings() })
         content.addView(brand)
