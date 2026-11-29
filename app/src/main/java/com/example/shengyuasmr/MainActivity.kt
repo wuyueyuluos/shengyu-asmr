@@ -417,7 +417,47 @@ class MainActivity : ComponentActivity() {
             }
             brand.addView(icon, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(2) })
         }
-        addHeaderIcon("♁", "在线浏览", { showOnlineBrowser() }, iconSize = 23f)
+        val globeColor = themeColor(0xFF756681.toInt())
+        val globeIcon = object : View(this@MainActivity) {
+            private val globePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = globeColor
+                style = android.graphics.Paint.Style.STROKE
+                strokeWidth = dp(1.5f).toFloat()
+                strokeCap = android.graphics.Paint.Cap.ROUND
+                strokeJoin = android.graphics.Paint.Join.ROUND
+            }
+
+            override fun onDraw(canvas: android.graphics.Canvas) {
+                super.onDraw(canvas)
+                val cx = width / 2f
+                val cy = height / 2f
+                val radius = dp(9.5f).toFloat()
+                val bounds = android.graphics.RectF(cx - radius, cy - radius, cx + radius, cy + radius)
+                val globePath = android.graphics.Path().apply {
+                    addCircle(cx, cy, radius, android.graphics.Path.Direction.CW)
+                }
+                canvas.save()
+                canvas.clipPath(globePath)
+                canvas.drawOval(
+                    android.graphics.RectF(cx - radius * 0.46f, cy - radius, cx + radius * 0.46f, cy + radius),
+                    globePaint
+                )
+                canvas.drawOval(
+                    android.graphics.RectF(cx - radius, cy - radius * 0.43f, cx + radius, cy + radius * 0.43f),
+                    globePaint
+                )
+                canvas.restore()
+                canvas.drawCircle(cx, cy, radius, globePaint)
+            }
+        }.apply {
+            contentDescription = "在线浏览"
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(themeColor(0x00FFFFFF.toInt()))
+                cornerRadius = dp(14).toFloat()
+            }
+            setOnClickListener { showOnlineBrowser() }
+        }
+        brand.addView(globeIcon, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(2) })
         addHeaderIcon("◷", "定时停止", { showSleepTimer() }, { showSleepTimerPicker() }, iconSize = 26f)
         addHeaderIcon("☰", "设置", { showSettings() })
         content.addView(brand)
