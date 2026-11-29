@@ -422,7 +422,7 @@ class MainActivity : ComponentActivity() {
             private val globePaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
                 color = globeColor
                 style = android.graphics.Paint.Style.STROKE
-                strokeWidth = dp(1.5f).toFloat()
+                strokeWidth = resources.displayMetrics.density * 1.5f
                 strokeCap = android.graphics.Paint.Cap.ROUND
                 strokeJoin = android.graphics.Paint.Join.ROUND
             }
@@ -431,8 +431,7 @@ class MainActivity : ComponentActivity() {
                 super.onDraw(canvas)
                 val cx = width / 2f
                 val cy = height / 2f
-                val radius = dp(9.5f).toFloat()
-                val bounds = android.graphics.RectF(cx - radius, cy - radius, cx + radius, cy + radius)
+                val radius = dp(10).toFloat()
                 val globePath = android.graphics.Path().apply {
                     addCircle(cx, cy, radius, android.graphics.Path.Direction.CW)
                 }
