@@ -135,6 +135,7 @@ class MainActivity : ComponentActivity() {
     private val pdfRenderHandler = Handler(Looper.getMainLooper())
     private var pdfReaderView: PdfReaderView? = null
     private var playerLayoutListener: View.OnLayoutChangeListener? = null
+    private var onlineWebView: android.webkit.WebView? = null
 
     private fun saveLibraryScrollPosition() {
         // Keep a direct reference: the library view may already be detached while the
@@ -205,6 +206,11 @@ class MainActivity : ComponentActivity() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when (currentScreen) {
+                    "browser" -> {
+                        val browser = onlineWebView
+                        if (browser?.canGoBack == true) browser.goBack()
+                        else { onlineWebView = null; browser?.stopLoading(); browser?.destroy(); renderLibrary() }
+                    }
                     "script" -> { showScript = false; renderHome() }
                     "tracklist" -> { if (showScript) loadScript() else renderHome() }
                     "home" -> renderLibrary()
@@ -404,6 +410,7 @@ class MainActivity : ComponentActivity() {
             }
             brand.addView(icon, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(2) })
         }
+        addHeaderIcon("🌐", "在线浏览", { showOnlineBrowser() })
         addHeaderIcon("◷", "定时停止", { showSleepTimer() }) { showSleepTimerPicker() }
         addHeaderIcon("☰", "设置", { showSettings() })
         content.addView(brand)
@@ -2447,6 +2454,112 @@ class MainActivity : ComponentActivity() {
             .showStyled()
         dialog.window?.setLayout(-1, (resources.displayMetrics.heightPixels * 0.82f).toInt())
     }
+    private fun showOnlineBrowser() {
+        root.setBackgroundColor(themeColor(0xFFF8F5FA.toInt()))
+        currentScreen = "browser"
+        content.removeAllViews()
+
+        val toolbar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(4), 0, dp(8))
+        }
+        fun browserTool(glyph: String, description: String, action: () -> Unit): TextView =
+            TextView(this).apply {
+                text = glyph
+                textSize = 23f
+                gravity = Gravity.CENTER
+                contentDescription = description
+                setTextColor(themeColor(0xFF756681.toInt()))
+                setOnClickListener { action() }
+            }
+
+        val back = browserTool("‹", "返回曲库") {
+            val old = onlineWebView
+            onlineWebView = null
+            old?.stopLoading()
+            old?.destroy()
+            renderLibrary()
+        }
+        toolbar.addView(back, LinearLayout.LayoutParams(dp(42), dp(44)))
+
+        val address = EditText(this).apply {
+            setSingleLine(true)
+            textSize = 13f
+            hint = "输入网址"
+            setText("https://www.asmr.one/works")
+            imeOptions = android.view.inputmethod.EditorInfo.IME_ACTION_GO
+            setSelectAllOnFocus(false)
+            setPadding(dp(12), 0, dp(12), 0)
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(themeColor(0xFFEDE5F2.toInt()))
+                cornerRadius = dp(13).toFloat()
+            }
+        }
+        toolbar.addView(address, LinearLayout.LayoutParams(0, dp(42), 1f).apply {
+            marginStart = dp(4)
+            marginEnd = dp(4)
+        })
+
+        val browser = android.webkit.WebView(this)
+        onlineWebView = browser
+        fun navigateAddress() {
+            var target = address.text.toString().trim()
+            if (target.isBlank()) return
+            if (!target.startsWith("https://") && !target.startsWith("http://")) {
+                target = if (target.contains(".") && !target.contains(" ")) "https://$target"
+                    else "https://www.asmr.one/works"
+            }
+            browser.loadUrl(target)
+        }
+        address.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_GO) {
+                navigateAddress()
+                true
+            } else false
+        }
+        val refresh = browserTool("↻", "刷新网页") { browser.reload() }
+        toolbar.addView(refresh, LinearLayout.LayoutParams(dp(42), dp(44)))
+
+        browser.settings.javaScriptEnabled = true
+        browser.settings.domStorageEnabled = true
+        browser.settings.loadsImagesAutomatically = true
+        browser.settings.javaScriptCanOpenWindowsAutomatically = false
+        browser.settings.setSupportMultipleWindows(false)
+        if (android.os.Build.VERSION.SDK_INT >= 26) {
+            browser.settings.safeBrowsingEnabled = true
+        }
+        android.webkit.CookieManager.getInstance().setAcceptCookie(true)
+        browser.webViewClient = object : android.webkit.WebViewClient() {
+            override fun shouldOverrideUrlLoading(
+                view: android.webkit.WebView?,
+                request: android.webkit.WebResourceRequest?
+            ): Boolean {
+                val uri = request?.url ?: return false
+                if (uri.scheme == "https" || uri.scheme == "http") return false
+                return try {
+                    startActivity(Intent(Intent.ACTION_VIEW, uri))
+                    true
+                } catch (_: Exception) {
+                    true
+                }
+            }
+
+            override fun onPageStarted(
+                view: android.webkit.WebView?,
+                url: String?,
+                favicon: Bitmap?
+            ) {
+                super.onPageStarted(view, url, favicon)
+                if (!url.isNullOrBlank() && address.text.toString() != url) address.setText(url)
+            }
+        }
+        browser.webChromeClient = android.webkit.WebChromeClient()
+        content.addView(toolbar, LinearLayout.LayoutParams(-1, dp(48)))
+        content.addView(browser, LinearLayout.LayoutParams(-1, 0, 1f))
+        browser.loadUrl("https://www.asmr.one/works")
+    }
+
     private fun showSleepTimer() {
         val prefs = getSharedPreferences("shengyu_settings", MODE_PRIVATE)
         val defaultEnabled = prefs.getBoolean("sleep_timer_default_enabled", false)
@@ -2763,6 +2876,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         savePlaybackMemory()
+        onlineWebView?.stopLoading()
+        onlineWebView?.destroy()
+        onlineWebView = null
         progressHandler.removeCallbacks(progressUpdater)
         cancelSleepTimer()
         // The playback engine belongs to PlaybackService, not this Activity.
