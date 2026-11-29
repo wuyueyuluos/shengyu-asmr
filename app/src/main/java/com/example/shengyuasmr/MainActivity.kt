@@ -320,7 +320,7 @@ class MainActivity : ComponentActivity() {
 
     private fun applySystemBars() {
         val night = isNightMode()
-        val barColor = if (night) 0xFF26232D.toInt() else 0xFFF7F4FB.toInt()
+        val barColor = themeColor(0xFFF7F4FB.toInt())
         window.statusBarColor = barColor
         window.navigationBarColor = barColor
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(barColor))
