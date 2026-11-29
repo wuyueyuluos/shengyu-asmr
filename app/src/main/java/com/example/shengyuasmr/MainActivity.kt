@@ -457,7 +457,41 @@ class MainActivity : ComponentActivity() {
             setOnClickListener { showOnlineBrowser() }
         }
         brand.addView(globeIcon, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(2) })
-        addHeaderIcon("◷", "定时停止", { showSleepTimer() }, { showSleepTimerPicker() }, iconSize = 26f)
+        val timerColor = themeColor(0xFF756681.toInt())
+        val timerIcon = object : View(this@MainActivity) {
+            private val timerPaint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                color = timerColor
+                style = android.graphics.Paint.Style.STROKE
+                strokeWidth = resources.displayMetrics.density * 1.7f
+                strokeCap = android.graphics.Paint.Cap.ROUND
+                strokeJoin = android.graphics.Paint.Join.ROUND
+            }
+
+            override fun onDraw(canvas: android.graphics.Canvas) {
+                super.onDraw(canvas)
+                val cx = width / 2f
+                val cy = height / 2f + dp(0.5f)
+                val radius = dp(9).toFloat()
+                canvas.drawCircle(cx, cy, radius, timerPaint)
+                // Stopwatch button and short stem
+                canvas.drawLine(cx, cy - radius - dp(2).toFloat(), cx, cy - radius, timerPaint)
+                canvas.drawLine(cx - dp(2.5f).toInt(), cy - radius - dp(2).toFloat(),
+                    cx + dp(2.5f).toInt(), cy - radius - dp(2).toFloat(), timerPaint)
+                // Clock hands
+                canvas.drawLine(cx, cy, cx, cy - dp(5).toFloat(), timerPaint)
+                canvas.drawLine(cx, cy, cx + dp(4.5f), cy + dp(3.5f), timerPaint)
+                canvas.drawCircle(cx, cy, dp(0.9f).toFloat(), timerPaint)
+            }
+        }.apply {
+            contentDescription = "定时停止"
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(themeColor(0x00FFFFFF.toInt()))
+                cornerRadius = dp(14).toFloat()
+            }
+            setOnClickListener { showSleepTimer() }
+            setOnLongClickListener { showSleepTimerPicker(); true }
+        }
+        brand.addView(timerIcon, LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginStart = dp(2) })
         addHeaderIcon("☰", "设置", { showSettings() })
         content.addView(brand)
         val heading = LinearLayout(this).apply {
