@@ -203,6 +203,7 @@ class MainActivity : ComponentActivity() {
             for (i in 0 until savedTags.length()) savedTags.optString(i).takeIf { it.isNotBlank() }?.let { appliedTags.add(it) }
         } catch (_: Exception) { }
         loadWorks()
+        val openedFromNotification = openWorkFromNotification(intent)
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 when (currentScreen) {
@@ -225,7 +226,45 @@ class MainActivity : ComponentActivity() {
                 }
             }
         })
-        renderLibrary()
+        if (!openedFromNotification) renderLibrary()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openWorkFromNotification(intent)
+    }
+
+    private fun openWorkFromNotification(source: Intent?): Boolean {
+        val folderText = source?.getStringExtra("notification_work_folder")?.takeIf { it.isNotBlank() } ?: return false
+        val targetFolder = Uri.parse(folderText)
+        val work = works.firstOrNull { it.folder == targetFolder || it.folder.toString() == folderText } ?: return false
+
+        folderUri = work.folder
+        currentFolderName = work.title
+        tracks.clear()
+        tracks.addAll(work.tracks)
+        artworks.clear()
+        artworks.addAll(work.arts)
+        scripts.clear()
+        scripts.addAll(work.scripts)
+
+        val requestedIndex = source.getIntExtra("notification_track_index", -1)
+        val serviceIndex = playbackService?.currentIndex ?: playbackTrackIndex
+        currentTrack = (if (serviceIndex >= 0) serviceIndex else requestedIndex).coerceIn(0, (tracks.size - 1).coerceAtLeast(0))
+        playbackTracks = playbackService?.queue ?: work.tracks
+        playbackFolderUri = work.folder
+        playbackFolderName = work.title
+        playbackArtworks = playbackService?.artworks ?: work.arts
+        playbackTrackIndex = currentTrack
+        player = playbackService?.player ?: player
+        currentArt = 0
+        showScript = false
+        currentScreen = "home"
+        renderHome()
+        source.removeExtra("notification_work_folder")
+        source.removeExtra("notification_track_index")
+        return true
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
