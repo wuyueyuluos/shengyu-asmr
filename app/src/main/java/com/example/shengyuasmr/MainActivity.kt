@@ -236,7 +236,8 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun openWorkFromNotification(source: Intent?): Boolean {
-        val folderText = source?.getStringExtra("notification_work_folder")?.takeIf { it.isNotBlank() } ?: return false
+        val intent = source ?: return false
+        val folderText = intent.getStringExtra("notification_work_folder")?.takeIf { it.isNotBlank() } ?: return false
         val targetFolder = Uri.parse(folderText)
         val work = works.firstOrNull { it.folder == targetFolder || it.folder.toString() == folderText } ?: return false
 
@@ -249,7 +250,7 @@ class MainActivity : ComponentActivity() {
         scripts.clear()
         scripts.addAll(work.scripts)
 
-        val requestedIndex = source.getIntExtra("notification_track_index", -1)
+        val requestedIndex = intent.getIntExtra("notification_track_index", -1)
         val serviceIndex = playbackService?.currentIndex ?: playbackTrackIndex
         currentTrack = (if (serviceIndex >= 0) serviceIndex else requestedIndex).coerceIn(0, (tracks.size - 1).coerceAtLeast(0))
         playbackTracks = playbackService?.queue ?: work.tracks
@@ -262,8 +263,8 @@ class MainActivity : ComponentActivity() {
         showScript = false
         currentScreen = "home"
         renderHome()
-        source.removeExtra("notification_work_folder")
-        source.removeExtra("notification_track_index")
+        intent.removeExtra("notification_work_folder")
+        intent.removeExtra("notification_track_index")
         return true
     }
 
