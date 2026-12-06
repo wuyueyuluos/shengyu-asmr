@@ -103,6 +103,7 @@ class MainActivity : ComponentActivity() {
             if (playbackTrackIndex >= 0) currentTrack = playbackTrackIndex
             updateMediaMetadata()
             updateMediaPlaybackState(try { player?.isPlaying == true } catch (_: Exception) { false })
+            if (currentScreen == "home" && folderUri != null && folderUri == playbackFolderUri) renderHome()
         }
         override fun onServiceDisconnected(name: ComponentName?) {
             playbackService = null
