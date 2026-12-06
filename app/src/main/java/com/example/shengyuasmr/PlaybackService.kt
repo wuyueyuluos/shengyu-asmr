@@ -164,6 +164,7 @@ class PlaybackService : Service() {
                     abandonAudioFocus()
                     updatePlaybackState(false, PlaybackStateCompat.STATE_STOPPED)
                     updateNotification(currentArtIndex)
+                    leaveForegroundKeepNotification()
                     playbackListener?.onPlaybackStateChanged(false)
                 }
             }
@@ -245,11 +246,13 @@ class PlaybackService : Service() {
         if (abandonFocus) abandonAudioFocus()
         updatePlaybackState(false)
         updateNotification(currentArtIndex)
+        leaveForegroundKeepNotification()
         playbackListener?.onPlaybackStateChanged(false)
     }
 
     fun resumePlayback() {
         shouldStartWhenPrepared = true
+        ensureForeground()
         try {
             if (!requestAudioFocus()) return
             if (player == null && currentIndex in queue.indices) {
@@ -398,6 +401,17 @@ class PlaybackService : Service() {
             isActive = true
         }
         updatePlaybackState(false)
+    }
+
+    private fun leaveForegroundKeepNotification() {
+        if (!isForegroundStarted) return
+        if (Build.VERSION.SDK_INT >= 24) {
+            stopForeground(STOP_FOREGROUND_DETACH)
+        } else {
+            @Suppress("DEPRECATION")
+            stopForeground(false)
+        }
+        isForegroundStarted = false
     }
 
     private fun ensureForeground() {
