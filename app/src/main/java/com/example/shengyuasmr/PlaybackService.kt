@@ -363,6 +363,8 @@ class PlaybackService : Service() {
         val openApp = PendingIntent.getActivity(
             this, 7302, Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("notification_work_folder", workFolder?.toString())
+                putExtra("notification_track_index", currentIndex)
             }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val builder = NotificationCompat.Builder(this, channelId)
@@ -420,6 +422,8 @@ class PlaybackService : Service() {
         val openApp = PendingIntent.getActivity(
             this, 7302, Intent(this, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+                putExtra("notification_work_folder", workFolder?.toString())
+                putExtra("notification_track_index", currentIndex)
             }, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification: Notification = NotificationCompat.Builder(this, channelId)
