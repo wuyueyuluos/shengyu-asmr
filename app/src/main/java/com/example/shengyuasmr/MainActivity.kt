@@ -382,6 +382,7 @@ class MainActivity : ComponentActivity() {
 
     private fun renderLibrary() {
         saveLibraryScrollPosition()
+        root.setPadding(dp(8), dp(2), dp(8), dp(8))
         root.setBackgroundColor(themeColor(0xFFF8F5FA.toInt()))
         currentScreen = "library"
         content.removeAllViews()
@@ -523,7 +524,7 @@ class MainActivity : ComponentActivity() {
                         .putLong("library_scroll_y", y.toLong()).apply()
                 }
             }
-            val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(1), 0, dp(1), dp(8)) }
+            val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 0, 0, dp(8)) }
             filteredWorks().forEachIndexed { index, work ->
                 val row = LinearLayout(this).apply {
                     orientation = LinearLayout.HORIZONTAL
@@ -587,7 +588,7 @@ class MainActivity : ComponentActivity() {
                         } else renderHome()
                     } else { showScript = false; renderHome() }
                 }
-                val lp = LinearLayout.LayoutParams(-1, dp(112)).apply { topMargin = dp(9); marginStart = dp(2); marginEnd = dp(2) }
+                val lp = LinearLayout.LayoutParams(-1, dp(112)).apply { topMargin = dp(9) }
                 list.addView(row, lp)
             }
             scroll.addView(list)
@@ -608,6 +609,7 @@ class MainActivity : ComponentActivity() {
 
     private fun renderHome() {
         saveScriptScrollPosition()
+        root.setPadding(0, dp(2), 0, dp(8))
         root.setBackgroundColor(themeColor(0xFFF8F5FA.toInt()))
         currentScreen = "home"
         content.removeAllViews()
@@ -646,7 +648,11 @@ class MainActivity : ComponentActivity() {
             ellipsize = android.text.TextUtils.TruncateAt.END
             setPadding(0, dp(5), 0, 0)
         })
-        content.addView(heading, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) })
+        content.addView(heading, LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = dp(9)
+            marginEnd = dp(9)
+            bottomMargin = dp(8)
+        })
 
         val artFrame = FrameLayout(this).apply {
             clipToPadding = true
@@ -655,7 +661,7 @@ class MainActivity : ComponentActivity() {
                 setColor(themeColor(0xFFF0EAF5.toInt()))
                 cornerRadius = dp(22).toFloat()
             }
-            setPadding(dp(7), dp(8), dp(7), dp(8))
+            setPadding(0, dp(8), 0, dp(8))
         }
         val art = ImageView(this).apply {
             scaleType = ImageView.ScaleType.FIT_CENTER
@@ -1751,6 +1757,7 @@ class MainActivity : ComponentActivity() {
     private fun loadScript() {
         saveScriptScrollPosition()
         val previousScrollY = scriptScrollY
+        root.setPadding(0, dp(2), 0, dp(8))
         currentScreen = "script"
         if (scripts.isEmpty()) {
             Toast.makeText(this, "这个作品没有导入台本。", Toast.LENGTH_SHORT).show()
@@ -1791,7 +1798,7 @@ class MainActivity : ComponentActivity() {
                 setTextColor(themeColor(0xFF51475B.toInt()))
                 gravity = Gravity.START
                 setLineSpacing(dp(9).toFloat(), 1.12f)
-                setPadding(dp(20), dp(22), dp(20), dp(30))
+                setPadding(dp(8), dp(22), dp(8), dp(30))
                 letterSpacing = 0.02f
             })
             scroll.post {
@@ -1831,14 +1838,22 @@ class MainActivity : ComponentActivity() {
         elapsedLabel = label("0:00", 11, themeColor(0xFF81798F.toInt())); durationLabel = label("0:00", 11, themeColor(0xFF81798F.toInt()))
         times.addView(elapsedLabel, LinearLayout.LayoutParams(0, -2, 1f)); durationLabel?.gravity = Gravity.END; times.addView(durationLabel); progressRow.addView(times)
         progressBar = SeekBar(this).apply { max = 1000; progress = 0; setPadding(dp(2), 0, dp(2), 0); progressTintList = android.content.res.ColorStateList.valueOf(themeColor(0xFF927DAA.toInt())); thumbTintList = android.content.res.ColorStateList.valueOf(themeColor(0xFF927DAA.toInt())); progressBackgroundTintList = android.content.res.ColorStateList.valueOf(themeColor(0xFFE5DDEB.toInt())); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) { val p = player ?: return; if (fromUser && p.duration > 0) p.seekTo((p.duration.toLong() * progress / 1000L).toInt()) }; override fun onStartTrackingTouch(seekBar: SeekBar?) {}; override fun onStopTrackingTouch(seekBar: SeekBar?) { savePlaybackMemory() } }) }
-        progressRow.addView(progressBar); content.addView(progressRow); progressHandler.removeCallbacks(progressUpdater); progressHandler.post(progressUpdater)
+        progressRow.addView(progressBar)
+        content.addView(progressRow, LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = dp(9)
+            marginEnd = dp(9)
+        })
+        progressHandler.removeCallbacks(progressUpdater); progressHandler.post(progressUpdater)
         val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER; setPadding(0, dp(5), 0, dp(2)) }
         fun addControl(title: String, action: () -> Unit, primary: Boolean = false) { val control = TextView(this).apply { text = title; textSize = if (primary) 24f else 19f; gravity = Gravity.CENTER; setTextColor(if (primary) themeColor(0xFFFFFFFF.toInt()) else themeColor(0xFF6D5D7D.toInt())); background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = dp(if (primary) 28 else 18).toFloat(); setColor(if (primary) themeColor(0xFF927DAA.toInt()) else themeColor(0xFFEDE5F2.toInt())) }; if (primary) elevation = dp(3).toFloat(); setOnClickListener { action() } }; row.addView(control, LinearLayout.LayoutParams(0, dp(if (primary) 56 else 48), 1f).apply { setMargins(dp(3), 0, dp(3), 0) }) }
         addControl("☷", { showTrackList() }); addControl("↶", { player?.let { p -> val seconds = getSharedPreferences("shengyu_settings", MODE_PRIVATE).getInt("seek_back_seconds", 15); p.seekTo((p.currentPosition - seconds * 1000).coerceAtLeast(0)) } })
         addControl(if (player?.isPlaying == true) "Ⅱ" else "▶", { if (player?.isPlaying == true) { playbackService?.pausePlayback() } else if (currentTrack >= 0) { playbackService?.resumePlayback() } else if (tracks.isNotEmpty()) playTrack(0) }, true)
         addControl("↷", { player?.let { p -> val seconds = getSharedPreferences("shengyu_settings", MODE_PRIVATE).getInt("seek_forward_seconds", 15); p.seekTo((p.currentPosition + seconds * 1000).coerceAtMost(p.duration)) } })
         addControl("▤", { if (showScript) { showScript = false; renderHome() } else if (scripts.isNotEmpty()) { showScript = true; loadScript() } else Toast.makeText(this, "这个作品没有台本。", Toast.LENGTH_SHORT).show() })
-        content.addView(row)
+        content.addView(row, LinearLayout.LayoutParams(-1, -2).apply {
+            marginStart = dp(9)
+            marginEnd = dp(9)
+        })
     }
 
     private val progressUpdater = object : Runnable {
@@ -2535,6 +2550,7 @@ class MainActivity : ComponentActivity() {
         dialog.window?.setLayout(-1, (resources.displayMetrics.heightPixels * 0.82f).toInt())
     }
     private fun showOnlineBrowser() {
+        root.setPadding(0, dp(2), 0, dp(8))
         root.setBackgroundColor(themeColor(0xFFF8F5FA.toInt()))
         currentScreen = "browser"
         content.removeAllViews()
